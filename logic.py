@@ -49,30 +49,54 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.determiner_1 = False
         self.determiner_2 = False
         user_id = self.lineEdit.text().strip().lower()
-        valid_id = user_id.isdigit() and len(user_id) == 9
+        if not self.validate_id(user_id):
+            return
+        self.vote_submission(user_id)
+
+
+
+
+    def validate_id(self, user_id: str) -> None:
+        '''
+        Establishes checks for proper input validation for SSN by preventing inputs not equal to len(9) and
+        checking the voter_data.csv list for duplicates. Then, it changes the boolean color determiners depending
+        on if a user input is valid or invalid.
+        :param user_id:
+        :return:
+        '''
         if user_id == "":
             self.vote_status.setText("NO ID ENTERED")
             self.determiner_1 = True
             self.color_determiner()
-            return
+            return False
+        
+        valid_id = user_id.isdigit() and len(user_id) == 9
+
         if not valid_id:
             self.vote_status.setText("You Need to enter your SSN")
             self.determiner_1 = True
             self.color_determiner()
-            return
+            return False
+
         for prevent_duplicates in self.voter_list:
             if prevent_duplicates[0] == user_id:
                 self.vote_status.setText("You Already Voted!")
                 self.determiner_1 = True
                 self.color_determiner()
-                return
-        if self.python_candidate.isChecked() and valid_id:
+                return False
+        return True #If it passes all of the following checks, it won't exit the function in submit_vote.
+
+
+    def vote_submission(self, user_id: str) -> None:
+
+        if self.python_candidate.isChecked():
             self.determiner_2 = True
             self.color_determiner()
             self.python_votes += 1
             self.vote_status.setText("Successfully voted for Python Candidate")
             self.python_counter.setText(f'Votes: {self.python_votes}')
             self.voter_list.append([user_id, "Python"])
+
         elif self.java_candidate.isChecked():
             self.determiner_2 = True
             self.color_determiner()
@@ -82,11 +106,11 @@ class Logic(QMainWindow, Ui_MainWindow):
             self.voter_list.append([user_id, "Java"])
         else:
             self.vote_status.setText("No Vote Chosen")
-            self.determiner_1 = True
-            self.color_determiner()
             return
+        self.color_determiner()
         self.write_to_csv()
         self.lineEdit.clear()
+
     def candidate_profiles(self) -> None:#Code generated from ChatGPT
         '''
         This function shows the candidate profiles of Java and Python by using a QStackedWidget that changes its
